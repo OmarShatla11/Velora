@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c5c4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Velora" />
+  <title>Velora — إدارة الهاند ميد</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #faf7f4;
+      --card: #ffffff;
+      --primary: #7c5c4a;
+      --primary-dark: #5e4436;
+      --accent: #c99a7e;
+      --text: #2e2420;
+      --muted: #7a6d66;
+      --border: #ebe2da;
+      --green: #2d7a4d;
+      --green-bg: #e7f4ec;
+      --red: #b93838;
+      --red-bg: #fceaea;
+      --amber: #a86a19;
+      --amber-bg: #fdf2e3;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(62, 42, 30, 0.06);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card { width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; box-shadow: var(--shadow); text-align: center; }
+    .brand-logo { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-size: 26px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; color: var(--primary-dark); }
+    .auth-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .auth-error { background: var(--red-bg); color: var(--red); padding: 10px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; text-align: right; }
+
+    /* Header */
+    header { position: sticky; top: 0; z-index: 20; background: rgba(250, 247, 244, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    header .title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--primary-dark); }
+    header .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    main { max-width: 680px; margin: 0 auto; padding: 14px 14px 20px; }
+    .section-title { font-size: 16px; font-weight: 700; margin: 16px 2px 10px; color: var(--primary-dark); display: flex; align-items: center; justify-content: space-between; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .stat-card .lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-card .val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .stat-card.highlight { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border: none; }
+    .stat-card.highlight .lbl { color: rgba(255,255,255,0.8); }
+    .stat-card.highlight .val { color: #fff; }
+    .stat-card.green .val { color: var(--green); }
+    .stat-card.red .val { color: var(--red); }
+
+    /* Forms */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-align: right; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; font-size: 14px; color: var(--text); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 68px; }
+    .btn { width: 100%; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; transition: 0.15s; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red-bg); color: var(--red); }
+    .btn-amber { background: var(--amber-bg); color: var(--amber); }
+
+    /* Order Card */
+    .order-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: flex-start; }
+    .order-img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: #f0e8e1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; }
+    .order-body { flex: 1; min-width: 0; }
+    .order-top { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+    .order-title { font-weight: 800; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .client { font-size: 12px; color: var(--muted); margin: 3px 0 6px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: #f4eee8; color: var(--primary-dark); }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.amber { background: var(--amber-bg); color: var(--amber); }
+    .order-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Lists (Yarns / Finance) */
+    .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .list-item.done { opacity: 0.6; text-decoration: line-through; }
+    .row-inline { display: flex; gap: 8px; align-items: center; }
+
+    /* Calc Mode Toggle */
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: #efe8e1; padding: 4px; border-radius: 12px; margin: 10px 0; }
+    .seg button { border: none; background: transparent; padding: 8px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .seg button.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .calc-preview { background: #f7f2ed; border: 1px dashed var(--accent); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(30,20,15,0.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+    .modal { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px 26px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 17px; color: var(--primary-dark); }
+
+    /* Bottom Nav */
+    nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px 10px; }
+    nav button { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+    nav button .ico { font-size: 18px; }
+    nav button.active { color: var(--primary); }
+
+    /* FAB */
+    .fab { position: fixed; bottom: 78px; left: 16px; z-index: 25; background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 13px 18px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 20px rgba(94,68,54,0.3); cursor: pointer; }
+
+    /* Toast */
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #2e2420; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 90; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); }
+    .toast button { background: var(--accent); border: none; color: #fff; padding: 4px 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .empty { text-align: center; color: var(--muted); padding: 34px 16px; font-size: 14px; background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); }
+  </style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-logo">V</div>
+    <h1>Velora</h1>
+    <p>نظام إدارة الأوردرات والخيوط والماليات</p>
+    <div id="authError" class="auth-error hidden"></div>
+    <form id="loginForm">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="loginEmail" required placeholder="velora@admin.com" />
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPassword" required placeholder="••••••••" />
+      <button type="submit" id="loginBtn" class="btn" style="margin-top:16px">تسجيل الدخول</button>
+    </form>
+  </div>
+</div>
+
+<!-- التطبيق الرئيسي -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div class="title"><span class="dot"></span> Velora</div>
+    <button class="btn-ghost" onclick="logout()">خروج</button>
+  </header>
+
+  <main>
+    <!-- 1. الرئيسية -->
+    <section id="tab-home">
+      <div class="grid-2">
+        <div class="stat-card highlight">
+          <div class="lbl">صافي ربح الأوردرات</div>
+          <div class="val" id="sumProfit">0 ج.م</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">إجمالي المبيعات</div>
+          <div class="val" id="sumSales">0 ج.م</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">إجمالي التكلفة</div>
+          <div class="val" id="sumCost">0 ج.م</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">أوردرات مطلوبة / خلصت</div>
+          <div class="val" id="sumCounts">0 / 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">إجمالي ساعات الشغل</div>
+          <div class="val" id="sumHours">0 س</div>
+        </div>
+        <div class="stat-card green">
+          <div class="lbl">متوسط الربح / ساعة</div>
+          <div class="val" id="avgPerHour">0 ج.م</div>
+        </div>
+      </div>
+
+      <div class="section-title">أحدث الأوردرات المطلوبة</div>
+      <div id="homeRecentOrders"></div>
+    </section>
+
+    <!-- 2. المطلوبة -->
+    <section id="tab-pending" class="hidden">
+      <div class="section-title">
+        <span>الأوردرات المطلوبة</span>
+        <span class="tag amber" id="pendingBadge">0</span>
+      </div>
+      <div id="pendingList"></div>
+    </section>
+
+    <!-- 3. خلصت -->
+    <section id="tab-completed" class="hidden">
+      <div class="section-title">
+        <span>الأوردرات اللي خلصت</span>
+        <span class="tag green" id="completedBadge">0</span>
+      </div>
+      <div id="completedList"></div>
+    </section>
+
+    <!-- 4. الخيوط -->
+    <section id="tab-yarns" class="hidden">
+      <div class="section-title">الخيوط المطلوبة</div>
+      <form id="yarnForm" class="stat-card" style="margin-bottom:12px">
+        <div class="row-inline">
+          <input type="text" id="yarnName" placeholder="اسم/لون الخيط" required />
+          <input type="text" id="yarnQty" placeholder="الكمية (مثال: 3 بكرات)" style="max-width:140px" />
+        </div>
+        <button type="submit" class="btn" style="margin-top:10px">إضافة خيط للقائمة</button>
+      </form>
+      <div id="yarnsList"></div>
+    </section>
+
+    <!-- 5. الماليات -->
+    <section id="tab-finance" class="hidden">
+      <div class="section-title">الملخص المالي العام</div>
+      <div class="grid-2" style="margin-bottom:10px">
+        <div class="stat-card green">
+          <div class="lbl">إجمالي الإيرادات</div>
+          <div class="val" id="finIncome">0 ج.م</div>
+        </div>
+        <div class="stat-card red">
+          <div class="lbl">إجمالي المصاريف</div>
+          <div class="val" id="finExpense">0 ج.م</div>
+        </div>
+      </div>
+      <div class="stat-card highlight" style="margin-bottom:14px">
+        <div class="lbl">صافي الربح الكلي (أوردرات + حركات عامة)</div>
+        <div class="val" id="finNet">0 ج.م</div>
+      </div>
+
+      <form id="financeForm" class="stat-card" style="margin-bottom:12px">
+        <div class="section-title" style="margin:0 0 8px">إضافة حركة مالية عامة</div>
+        <div class="grid-2">
+          <div>
+            <label>النوع</label>
+            <select id="finType">
+              <option value="expense">مصروف</option>
+              <option value="income">إيراد</option>
+            </select>
+          </div>
+          <div>
+            <label>المبلغ (ج.م)</label>
+            <input type="number" step="0.01" id="finAmount" required placeholder="0" />
+          </div>
+        </div>
+        <label>الوصف</label>
+        <input type="text" id="finDesc" required placeholder="مثال: تغليف، شحن، خامات بالجملة..." />
+        <label>التاريخ</label>
+        <input type="date" id="finDate" required />
+        <button type="submit" class="btn" style="margin-top:12px">حفظ الحركة</button>
+      </form>
+
+      <div class="section-title">سجل الحركات المالية</div>
+      <div id="financeList"></div>
+    </section>
+  </main>
+
+  <button class="fab" id="fabAdd" onclick="openOrderModal()">+ أوردر جديد</button>
+
+  <nav>
+    <button class="active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>الرئيسية</button>
+    <button data-tab="pending" onclick="switchTab('pending')"><span class="ico">🧶</span>المطلوبة</button>
+    <button data-tab="completed" onclick="switchTab('completed')"><span class="ico">✅</span>خلصت</button>
+    <button data-tab="yarns" onclick="switchTab('yarns')"><span class="ico">🧵</span>الخيوط</button>
+    <button data-tab="finance" onclick="switchTab('finance')"><span class="ico">💰</span>الماليات</button>
+  </nav>
+</div>
+
+<!-- مودال إضافة/تعديل أوردر -->
+<div id="orderModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">أوردر جديد</h3>
+      <button class="btn-ghost" onclick="closeOrderModal()">إغلاق</button>
+    </div>
+    <form id="orderForm">
+      <input type="hidden" id="orderId" />
+      <label>اسم القطعة / الموديل</label>
+      <input type="text" id="orderTitle" required placeholder="مثال: كارديجان كروشيه بيج" />
+
+      <div class="grid-2">
+        <div>
+          <label>اسم العميل (اختياري)</label>
+          <input type="text" id="orderClient" placeholder="مثال: سارة" />
+        </div>
+        <div>
+          <label>ساعات الشغل</label>
+          <input type="number" step="0.5" min="0" id="orderHours" placeholder="مثال: 4.5" />
+        </div>
+      </div>
+
+      <label>التكلفة الإجمالية (خيوط + خامات)</label>
+      <input type="number" step="0.01" min="0" id="orderCost" required placeholder="0" oninput="recalc('cost')" />
+
+      <div class="seg">
+        <button type="button" id="modePercent" class="active" onclick="setCalcMode('percent')">حساب بالنسبة %</button>
+        <button type="button" id="modePrice" onclick="setCalcMode('price')">حساب بسعر البيع</button>
+      </div>
+
+      <div id="percentWrap">
+        <label>نسبة الربح المطلوبة (% على التكلفة)</label>
+        <input type="number" step="0.1" id="orderPercent" placeholder="مثال: 50" oninput="recalc('percent')" />
+      </div>
+      <div id="priceWrap" class="hidden">
+        <label>سعر البيع المطلوب (ج.م)</label>
+        <input type="number" step="0.01" id="orderPriceInput" placeholder="مثال: 450" oninput="recalc('price')" />
+      </div>
+
+      <div class="calc-preview" id="calcPreview">
+        <span>البيع: <strong id="prevPrice">0</strong> ج.م</span>
+        <span>الربح: <strong id="prevProfit">0</strong> ج.م</span>
+        <span>النسبة: <strong id="prevPercent">0</strong>%</span>
+      </div>
+
+      <label>صورة القطعة (اختياري)</label>
+      <input type="file" id="orderImageFile" accept="image/*" />
+      <div id="existingImgHint" class="hidden" style="font-size:12px;color:var(--muted);margin-top:4px">توجد صورة محفوظة بالفعل (رفع صورة جديدة سيستبدلها).</div>
+
+      <label>ملاحظات</label>
+      <textarea id="orderNotes" placeholder="المقاس، نوع الخيط، ميعاد التسليم..."></textarea>
+
+      <button type="submit" id="saveOrderBtn" class="btn" style="margin-top:14px">حفظ الأوردر</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const SUPABASE_URL = 'https://pmraaqssmfihhaxuvtno.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_eys50vFwFirCDXDiqAlCLQ_yQSIBNPA';
+  const BUCKET = 'velora-images';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  let orders = [], yarns = [], financeEntries = [];
+  let calcMode = 'percent';
+  let currentEditImageUrl = null;
+  let toastTimer = null;
+
+  const fmt = (n) => Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+
+  // ----- Auth -----
+  document.getElementById('finDate').valueAsDate = new Date();
+
+  async function initAuth() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      currentUser = session.user;
+      showApp();
+      await loadAllData();
+    } else {
+      showAuth();
+    }
+  }
+
+  function showAuth() {
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+  }
+  function showApp() {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('authError');
+    const btn = document.getElementById('loginBtn');
+    errEl.classList.add('hidden');
+    btn.disabled = true; btn.textContent = 'جاري الدخول...';
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+    btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+    if (error) {
+      errEl.textContent = 'تأكد من البريد الإلكتروني وكلمة المرور.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    currentUser = data.user;
+    showApp();
+    await loadAllData();
+  });
+
+  async function logout() {
+    await sb.auth.signOut();
+    currentUser = null;
+    showAuth();
+  }
+
+  // ----- Data Loading -----
+  async function loadAllData() {
+    const [o, y, f] = await Promise.all([
+      sb.from('orders').select('*').order('created_at', { ascending: false }),
+      sb.from('yarns').select('*').order('created_at', { ascending: false }),
+      sb.from('finance_entries').select('*').order('entry_date', { ascending: false }).order('created_at', { ascending: false })
+    ]);
+    orders = o.data || [];
+    yarns = y.data || [];
+    financeEntries = f.data || [];
+    renderAll();
+  }
+
+  // ----- Tabs -----
+  function switchTab(name) {
+    document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.getElementById('fabAdd').classList.toggle('hidden', name === 'yarns' || name === 'finance');
+  }
+
+  // ----- Calc (Two-way) -----
+  function setCalcMode(mode) {
+    calcMode = mode;
+    document.getElementById('modePercent').classList.toggle('active', mode === 'percent');
+    document.getElementById('modePrice').classList.toggle('active', mode === 'price');
+    document.getElementById('percentWrap').classList.toggle('hidden', mode !== 'percent');
+    document.getElementById('priceWrap').classList.toggle('hidden', mode !== 'price');
+    recalc();
+  }
+
+  function getCalcValues() {
+    const cost = parseFloat(document.getElementById('orderCost').value) || 0;
+    let price = 0, percent = 0;
+    if (calcMode === 'percent') {
+      percent = parseFloat(document.getElementById('orderPercent').value) || 0;
+      price = cost * (1 + percent / 100);
+    } else {
+      price = parseFloat(document.getElementById('orderPriceInput').value) || 0;
+      percent = cost > 0 ? ((price - cost) / cost) * 100 : 0;
+    }
+    const profit = price - cost;
+    return { cost, price: +price.toFixed(2), profit: +profit.toFixed(2), percent: +percent.toFixed(1) };
+  }
+
+  function recalc() {
+    const v = getCalcValues();
+    document.getElementById('prevPrice').textContent = fmt(v.price);
+    document.getElementById('prevProfit').textContent = fmt(v.profit);
+    document.getElementById('prevPercent').textContent = fmt(v.percent);
+  }
+
+  // ----- Orders CRUD -----
+  function openOrderModal(order = null) {
+    document.getElementById('orderForm').reset();
+    document.getElementById('orderId').value = order ? order.id : '';
+    document.getElementById('modalTitle').textContent = order ? 'تعديل الأوردر' : 'أوردر جديد';
+    currentEditImageUrl = order ? order.image_url : null;
+    document.getElementById('existingImgHint').classList.toggle('hidden', !currentEditImageUrl);
+
+    if (order) {
+      document.getElementById('orderTitle').value = order.title || '';
+      document.getElementById('orderClient').value = order.client_name || '';
+      document.getElementById('orderHours').value = order.hours || '';
+      document.getElementById('orderCost').value = order.cost || '';
+      document.getElementById('orderPriceInput').value = order.price || '';
+      document.getElementById('orderNotes').value = order.notes || '';
+      setCalcMode('price');
+    } else {
+      document.getElementById('orderPercent').value = 50;
+      setCalcMode('percent');
+    }
+    recalc();
+    document.getElementById('orderModal').classList.remove('hidden');
+  }
+  function closeOrderModal() {
+    document.getElementById('orderModal').classList.add('hidden');
+  }
+
+  async function uploadImageIfSelected(file) {
+    if (!file) return currentEditImageUrl;
+    const ext = file.name.split('.').pop() || 'jpg';
+    const path = `${currentUser.id}/${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, file, { upsert: false });
+    if (error) throw error;
+    const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  document.getElementById('orderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('saveOrderBtn');
+    btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+    try {
+      const file = document.getElementById('orderImageFile').files[0];
+      const image_url = await uploadImageIfSelected(file);
+      const calc = getCalcValues();
+      const id = document.getElementById('orderId').value;
+
+      const payload = {
+        user_id: currentUser.id,
+        title: document.getElementById('orderTitle').value.trim(),
+        client_name: document.getElementById('orderClient').value.trim() || null,
+        hours: parseFloat(document.getElementById('orderHours').value) || 0,
+        cost: calc.cost,
+        price: calc.price,
+        notes: document.getElementById('orderNotes').value.trim() || null,
+        image_url
+      };
+
+      if (id) {
+        await sb.from('orders').update(payload).eq('id', id);
+        showToast('تم تحديث الأوردر');
+      } else {
+        payload.status = 'pending';
+        await sb.from('orders').insert([payload]);
+        showToast('تمت إضافة الأوردر');
+      }
+      closeOrderModal();
+      await loadAllData();
+    } catch (err) {
+      alert('حصل خطأ أثناء الحفظ: ' + (err.message || err));
+    } finally {
+      btn.disabled = false; btn.textContent = 'حفظ الأوردر';
+    }
+  });
+
+  async function toggleOrderStatus(id, newStatus) {
+    const oldOrder = orders.find(o => o.id === id);
+    if (!oldOrder) return;
+    const oldStatus = oldOrder.status;
+    await sb.from('orders').update({ status: newStatus }).eq('id', id);
+    await loadAllData();
+    showToast(newStatus === 'completed' ? 'تم نقل الأوردر إلى "خلصت"' : 'تم إرجاع الأوردر للمطلوبة', async () => {
+      await sb.from('orders').update({ status: oldStatus }).eq('id', id);
+      await loadAllData();
+    });
+  }
+
+  async function deleteOrder(id) {
+    if (!confirm('متأكد من حذف هذا الأوردر؟')) return;
+    await sb.from('orders').delete().eq('id', id);
+    await loadAllData();
+    showToast('تم حذف الأوردر');
+  }
+
+  // ----- Yarns CRUD -----
+  document.getElementById('yarnForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('yarnName').value.trim();
+    const quantity = document.getElementById('yarnQty').value.trim();
+    if (!name) return;
+    await sb.from('yarns').insert([{ user_id: currentUser.id, name, quantity, bought: false }]);
+    e.target.reset();
+    await loadAllData();
+    showToast('تمت إضافة الخيط');
+  });
+
+  async function toggleYarn(id, bought) {
+    await sb.from('yarns').update({ bought: !bought }).eq('id', id);
+    await loadAllData();
+  }
+  async function deleteYarn(id) {
+    await sb.from('yarns').delete().eq('id', id);
+    await loadAllData();
+  }
+
+  // ----- Finance CRUD -----
+  document.getElementById('financeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      user_id: currentUser.id,
+      type: document.getElementById('finType').value,
+      amount: parseFloat(document.getElementById('finAmount').value) || 0,
+      description: document.getElementById('finDesc').value.trim(),
+      entry_date: document.getElementById('finDate').value
+    };
+    await sb.from('finance_entries').insert([payload]);
+    document.getElementById('finAmount').value = '';
+    document.getElementById('finDesc').value = '';
+    await loadAllData();
+    showToast('تم حفظ الحركة المالية');
+  });
+
+  async function deleteFinance(id) {
+    if (!confirm('حذف الحركة المالية؟')) return;
+    await sb.from('finance_entries').delete().eq('id', id);
+    await loadAllData();
+  }
+
+  // ----- Render -----
+  function orderCardHTML(o) {
+    const profit = (Number(o.price) || 0) - (Number(o.cost) || 0);
+    const pct = Number(o.cost) > 0 ? ((profit / Number(o.cost)) * 100).toFixed(0) : 0;
+    const isDone = o.status === 'completed';
+    const imgHtml = o.image_url
+      ? `<img src="${o.image_url}" class="order-img" alt="" />`
+      : `<div class="order-img">🧶</div>`;
+    return `
+      <div class="order-card">
+        ${imgHtml}
+        <div class="order-body">
+          <div class="order-top">
+            <div class="order-title">${o.title}</div>
+          </div>
+          <div class="client">${o.client_name ? 'العميل: ' + o.client_name : ''}${o.notes ? ' • ' + o.notes : ''}</div>
+          <div class="tags">
+            <span class="tag">تكلفة: ${fmt(o.cost)}</span>
+            <span class="tag">بيع: ${fmt(o.price)}</span>
+            <span class="tag green">ربح: ${fmt(profit)} (${pct}%)</span>
+            ${Number(o.hours) > 0 ? `<span class="tag amber">⏱️ ${fmt(o.hours)} س</span>` : ''}
+          </div>
+          <div class="order-actions">
+            ${isDone
+              ? `<button class="btn btn-sm btn-amber" onclick="toggleOrderStatus('${o.id}','pending')">إرجاع للمطلوبة</button>`
+              : `<button class="btn btn-sm btn-green" onclick="toggleOrderStatus('${o.id}','completed')">تم الإنهاء ✓</button>`}
+            <button class="btn-ghost" onclick='openOrderModal(${JSON.stringify(o).replace(/'/g,"&#39;")})'>تعديل</button>
+            <button class="btn btn-sm btn-red" onclick="deleteOrder('${o.id}')">حذف</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderAll() {
+    const pending = orders.filter(o => o.status !== 'completed');
+    const completed = orders.filter(o => o.status === 'completed');
+
+    const totalSales = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+    const totalCost = orders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+    const totalProfit = totalSales - totalCost;
+    const totalHours = orders.reduce((s, o) => s + (Number(o.hours) || 0), 0);
+    const avgPerHour = totalHours > 0 ? totalProfit / totalHours : 0;
+
+    document.getElementById('sumProfit').textContent = fmt(totalProfit) + ' ج.م';
+    document.getElementById('sumSales').textContent = fmt(totalSales) + ' ج.م';
+    document.getElementById('sumCost').textContent = fmt(totalCost) + ' ج.م';
+    document.getElementById('sumCounts').textContent = `${pending.length} / ${completed.length}`;
+    document.getElementById('sumHours').textContent = fmt(totalHours) + ' س';
+    document.getElementById('avgPerHour').textContent = fmt(avgPerHour) + ' ج.م';
+
+    document.getElementById('pendingBadge').textContent = pending.length;
+    document.getElementById('completedBadge').textContent = completed.length;
+
+    document.getElementById('homeRecentOrders').innerHTML = pending.slice(0, 3).map(orderCardHTML).join('') || '<div class="empty">مفيش أوردرات مطلوبة حالياً</div>';
+    document.getElementById('pendingList').innerHTML = pending.map(orderCardHTML).join('') || '<div class="empty">مفيش أوردرات مطلوبة حالياً</div>';
+    document.getElementById('completedList').innerHTML = completed.map(orderCardHTML).join('') || '<div class="empty">لسه مفيش أوردرات خلصت</div>';
+
+    // Yarns
+    document.getElementById('yarnsList').innerHTML = yarns.map(y => `
+      <div class="list-item ${y.bought ? 'done' : ''}">
+        <div class="row-inline" onclick="toggleYarn('${y.id}', ${y.bought})" style="cursor:pointer;flex:1">
+          <input type="checkbox" ${y.bought ? 'checked' : ''} style="width:18px;height:18px" />
+          <div>
+            <strong>${y.name}</strong>
+            ${y.quantity ? `<div style="font-size:12px;color:var(--muted)">${y.quantity}</div>` : ''}
+          </div>
+        </div>
+        <button class="btn btn-sm btn-red" onclick="deleteYarn('${y.id}')">حذف</button>
+      </div>
+    `).join('') || '<div class="empty">قائمة الخيوط فاضية</div>';
+
+    // Finance
+    const extraIncome = financeEntries.filter(f => f.type === 'income').reduce((s, f) => s + Number(f.amount || 0), 0);
+    const extraExpense = financeEntries.filter(f => f.type === 'expense').reduce((s, f) => s + Number(f.amount || 0), 0);
+    const grandIncome = totalSales + extraIncome;
+    const grandExpense = totalCost + extraExpense;
+    const grandNet = grandIncome - grandExpense;
+
+    document.getElementById('finIncome').textContent = fmt(grandIncome) + ' ج.م';
+    document.getElementById('finExpense').textContent = fmt(grandExpense) + ' ج.م';
+    document.getElementById('finNet').textContent = fmt(grandNet) + ' ج.م';
+
+    document.getElementById('financeList').innerHTML = financeEntries.map(f => `
+      <div class="list-item">
+        <div>
+          <strong>${f.description || (f.type === 'income' ? 'إيراد عام' : 'مصروف عام')}</strong>
+          <div style="font-size:12px;color:var(--muted)">${f.entry_date}</div>
+        </div>
+        <div class="row-inline">
+          <span class="tag ${f.type === 'income' ? 'green' : 'amber'}">${f.type === 'income' ? '+' : '-'}${fmt(f.amount)} ج.م</span>
+          <button class="btn btn-sm btn-red" onclick="deleteFinance('${f.id}')">حذف</button>
+        </div>
+      </div>
+    `).join('') || '<div class="empty">مفيش حركات مالية عامة مسجلة</div>';
+  }
+
+  function showToast(msg, undoFn = null) {
+    const t = document.getElementById('toast');
+    t.innerHTML = `<span>${msg}</span>`;
+    if (undoFn) {
+      const b = document.createElement('button');
+      b.textContent = 'تراجع';
+      b.onclick = () => { t.classList.add('hidden'); undoFn(); };
+      t.appendChild(b);
+    }
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  initAuth();
+</script>
+</body>
+</html>
