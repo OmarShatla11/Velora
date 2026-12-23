@@ -20,6 +20,8 @@
       --border: #ebe2da;
       --green: #2d7a4d;
       --green-bg: #e7f4ec;
+      --blue: #2563eb;
+      --blue-bg: #e8f0fe;
       --red: #b93838;
       --red-bg: #fceaea;
       --amber: #a86a19;
@@ -28,7 +30,7 @@
       --shadow: 0 4px 14px rgba(62, 42, 30, 0.06);
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; -webkit-tap-highlight-color: transparent; }
     .hidden { display: none !important; }
 
     /* Auth Screen */
@@ -45,18 +47,19 @@
     header .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
     .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    main { max-width: 680px; margin: 0 auto; padding: 14px 14px 20px; }
+    main { max-width: 700px; margin: 0 auto; padding: 14px 14px 20px; }
     .section-title { font-size: 16px; font-weight: 700; margin: 16px 2px 10px; color: var(--primary-dark); display: flex; align-items: center; justify-content: space-between; }
 
     /* Cards & Grids */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
     .stat-card .lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .stat-card .val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .stat-card .val { font-size: 19px; font-weight: 800; color: var(--text); }
     .stat-card.highlight { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border: none; }
-    .stat-card.highlight .lbl { color: rgba(255,255,255,0.8); }
+    .stat-card.highlight .lbl { color: rgba(255,255,255,0.82); }
     .stat-card.highlight .val { color: #fff; }
     .stat-card.green .val { color: var(--green); }
+    .stat-card.blue .val { color: var(--blue); }
     .stat-card.red .val { color: var(--red); }
 
     /* Forms */
@@ -67,8 +70,9 @@
     .btn { width: 100%; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; transition: 0.15s; }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 10px; }
     .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
     .btn-red { background: var(--red-bg); color: var(--red); }
     .btn-amber { background: var(--amber-bg); color: var(--amber); }
 
@@ -82,10 +86,11 @@
     .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: #f4eee8; color: var(--primary-dark); }
     .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.blue { background: var(--blue-bg); color: var(--blue); }
     .tag.amber { background: var(--amber-bg); color: var(--amber); }
     .order-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Lists (Yarns / Finance) */
+    /* Lists */
     .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .list-item.done { opacity: 0.6; text-decoration: line-through; }
     .row-inline { display: flex; gap: 8px; align-items: center; }
@@ -98,18 +103,18 @@
 
     /* Modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(30,20,15,0.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
-    .modal { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px 26px; }
+    .modal { width: 100%; max-width: 700px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px 26px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .modal-head h3 { margin: 0; font-size: 17px; color: var(--primary-dark); }
 
     /* Bottom Nav */
-    nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px 10px; }
-    nav button { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
-    nav button .ico { font-size: 18px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px 10px; }
+    nav button { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+    nav button .ico { font-size: 17px; }
     nav button.active { color: var(--primary); }
 
     /* FAB */
-    .fab { position: fixed; bottom: 78px; left: 16px; z-index: 25; background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 13px 18px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 20px rgba(94,68,54,0.3); cursor: pointer; }
+    .fab { position: fixed; bottom: 82px; left: 16px; z-index: 25; background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 13px 18px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 20px rgba(94,68,54,0.3); cursor: pointer; }
 
     /* Toast */
     .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #2e2420; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 90; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); }
@@ -128,7 +133,7 @@
     <div id="authError" class="auth-error hidden"></div>
     <form id="loginForm">
       <label>البريد الإلكتروني</label>
-      <input type="email" id="loginEmail" required placeholder="velora@admin.com" />
+      <input type="email" id="loginEmail" required placeholder="or15200447@gmail.com" />
       <label>كلمة المرور</label>
       <input type="password" id="loginPassword" required placeholder="••••••••" />
       <button type="submit" id="loginBtn" class="btn" style="margin-top:16px">تسجيل الدخول</button>
@@ -148,28 +153,28 @@
     <section id="tab-home">
       <div class="grid-2">
         <div class="stat-card highlight">
-          <div class="lbl">صافي ربح الأوردرات</div>
-          <div class="val" id="sumProfit">0 ج.م</div>
+          <div class="lbl">الإيرادات الفعلية (المُسلّمة)</div>
+          <div class="val" id="sumDeliveredSales">0 ج.م</div>
         </div>
-        <div class="stat-card">
-          <div class="lbl">إجمالي المبيعات</div>
-          <div class="val" id="sumSales">0 ج.م</div>
+        <div class="stat-card blue">
+          <div class="lbl">إيرادات متوقعة (غير مُسلّمة)</div>
+          <div class="val" id="sumExpectedSales">0 ج.م</div>
         </div>
         <div class="stat-card">
           <div class="lbl">إجمالي التكلفة</div>
           <div class="val" id="sumCost">0 ج.م</div>
         </div>
         <div class="stat-card">
-          <div class="lbl">أوردرات مطلوبة / خلصت</div>
-          <div class="val" id="sumCounts">0 / 0</div>
+          <div class="lbl">مطلوبة / خلصت / مُسلّمة</div>
+          <div class="val" id="sumCounts">0 / 0 / 0</div>
         </div>
         <div class="stat-card">
           <div class="lbl">إجمالي ساعات الشغل</div>
           <div class="val" id="sumHours">0 س</div>
         </div>
         <div class="stat-card green">
-          <div class="lbl">متوسط الربح / ساعة</div>
-          <div class="val" id="avgPerHour">0 ج.م</div>
+          <div class="lbl">صافي ربح الأوردرات المُسلّمة</div>
+          <div class="val" id="sumDeliveredProfit">0 ج.م</div>
         </div>
       </div>
 
@@ -195,7 +200,16 @@
       <div id="completedList"></div>
     </section>
 
-    <!-- 4. الخيوط -->
+    <!-- 4. تم التسليم -->
+    <section id="tab-delivered" class="hidden">
+      <div class="section-title">
+        <span>الأوردرات اللي اتسلمت</span>
+        <span class="tag blue" id="deliveredBadge">0</span>
+      </div>
+      <div id="deliveredList"></div>
+    </section>
+
+    <!-- 5. الخيوط -->
     <section id="tab-yarns" class="hidden">
       <div class="section-title">الخيوط المطلوبة</div>
       <form id="yarnForm" class="stat-card" style="margin-bottom:12px">
@@ -208,12 +222,12 @@
       <div id="yarnsList"></div>
     </section>
 
-    <!-- 5. الماليات -->
+    <!-- 6. الماليات -->
     <section id="tab-finance" class="hidden">
-      <div class="section-title">الملخص المالي العام</div>
+      <div class="section-title">الملخص المالي الفعلي</div>
       <div class="grid-2" style="margin-bottom:10px">
         <div class="stat-card green">
-          <div class="lbl">إجمالي الإيرادات</div>
+          <div class="lbl">إجمالي الإيرادات الفعلية</div>
           <div class="val" id="finIncome">0 ج.م</div>
         </div>
         <div class="stat-card red">
@@ -221,9 +235,15 @@
           <div class="val" id="finExpense">0 ج.م</div>
         </div>
       </div>
-      <div class="stat-card highlight" style="margin-bottom:14px">
-        <div class="lbl">صافي الربح الكلي (أوردرات + حركات عامة)</div>
-        <div class="val" id="finNet">0 ج.م</div>
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="stat-card highlight">
+          <div class="lbl">صافي الربح الفعلي</div>
+          <div class="val" id="finNet">0 ج.م</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="lbl">إيرادات أوردرات قيد التسليم</div>
+          <div class="val" id="finExpected">0 ج.م</div>
+        </div>
       </div>
 
       <form id="financeForm" class="stat-card" style="margin-bottom:12px">
@@ -259,6 +279,7 @@
     <button class="active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>الرئيسية</button>
     <button data-tab="pending" onclick="switchTab('pending')"><span class="ico">🧶</span>المطلوبة</button>
     <button data-tab="completed" onclick="switchTab('completed')"><span class="ico">✅</span>خلصت</button>
+    <button data-tab="delivered" onclick="switchTab('delivered')"><span class="ico">📦</span>اتسلمت</button>
     <button data-tab="yarns" onclick="switchTab('yarns')"><span class="ico">🧵</span>الخيوط</button>
     <button data-tab="finance" onclick="switchTab('finance')"><span class="ico">💰</span>الماليات</button>
   </nav>
@@ -338,7 +359,6 @@
 
   const fmt = (n) => Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
 
-  // ----- Auth -----
   document.getElementById('finDate').valueAsDate = new Date();
 
   async function initAuth() {
@@ -389,7 +409,6 @@
     showAuth();
   }
 
-  // ----- Data Loading -----
   async function loadAllData() {
     const [o, y, f] = await Promise.all([
       sb.from('orders').select('*').order('created_at', { ascending: false }),
@@ -402,7 +421,6 @@
     renderAll();
   }
 
-  // ----- Tabs -----
   function switchTab(name) {
     document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
     document.getElementById('tab-' + name).classList.remove('hidden');
@@ -410,7 +428,6 @@
     document.getElementById('fabAdd').classList.toggle('hidden', name === 'yarns' || name === 'finance');
   }
 
-  // ----- Calc (Two-way) -----
   function setCalcMode(mode) {
     calcMode = mode;
     document.getElementById('modePercent').classList.toggle('active', mode === 'percent');
@@ -441,7 +458,6 @@
     document.getElementById('prevPercent').textContent = fmt(v.percent);
   }
 
-  // ----- Orders CRUD -----
   function openOrderModal(order = null) {
     document.getElementById('orderForm').reset();
     document.getElementById('orderId').value = order ? order.id : '';
@@ -516,13 +532,19 @@
     }
   });
 
-  async function toggleOrderStatus(id, newStatus) {
+  async function setOrderStatus(id, newStatus) {
     const oldOrder = orders.find(o => o.id === id);
     if (!oldOrder) return;
     const oldStatus = oldOrder.status;
     await sb.from('orders').update({ status: newStatus }).eq('id', id);
     await loadAllData();
-    showToast(newStatus === 'completed' ? 'تم نقل الأوردر إلى "خلصت"' : 'تم إرجاع الأوردر للمطلوبة', async () => {
+
+    const labels = {
+      pending: 'تم إرجاع الأوردر للمطلوبة',
+      completed: 'تم نقل الأوردر إلى "خلصت"',
+      delivered: 'تم تسجيل الأوردر كـ "تم التسليم" ودخل في الإيرادات الفعلية'
+    };
+    showToast(labels[newStatus] || 'تم التحديث', async () => {
       await sb.from('orders').update({ status: oldStatus }).eq('id', id);
       await loadAllData();
     });
@@ -535,7 +557,6 @@
     showToast('تم حذف الأوردر');
   }
 
-  // ----- Yarns CRUD -----
   document.getElementById('yarnForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('yarnName').value.trim();
@@ -556,7 +577,6 @@
     await loadAllData();
   }
 
-  // ----- Finance CRUD -----
   document.getElementById('financeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
@@ -579,20 +599,42 @@
     await loadAllData();
   }
 
-  // ----- Render -----
   function orderCardHTML(o) {
     const profit = (Number(o.price) || 0) - (Number(o.cost) || 0);
     const pct = Number(o.cost) > 0 ? ((profit / Number(o.cost)) * 100).toFixed(0) : 0;
-    const isDone = o.status === 'completed';
+    const status = o.status || 'pending';
     const imgHtml = o.image_url
       ? `<img src="${o.image_url}" class="order-img" alt="" />`
       : `<div class="order-img">🧶</div>`;
+
+    let statusTag = '<span class="tag amber">مطلوب</span>';
+    if (status === 'completed') statusTag = '<span class="tag green">خلصت (لم يُسلّم)</span>';
+    if (status === 'delivered') statusTag = '<span class="tag blue">تم التسليم ✓</span>';
+
+    let actionButtons = '';
+    if (status === 'pending') {
+      actionButtons = `
+        <button class="btn btn-sm btn-green" onclick="setOrderStatus('${o.id}','completed')">تم الإنهاء ✓</button>
+        <button class="btn btn-sm btn-blue" onclick="setOrderStatus('${o.id}','delivered')">تسليم 📦</button>
+      `;
+    } else if (status === 'completed') {
+      actionButtons = `
+        <button class="btn btn-sm btn-blue" onclick="setOrderStatus('${o.id}','delivered')">تسليم 📦</button>
+        <button class="btn btn-sm btn-amber" onclick="setOrderStatus('${o.id}','pending')">إرجاع للمطلوبة</button>
+      `;
+    } else {
+      actionButtons = `
+        <button class="btn btn-sm btn-green" onclick="setOrderStatus('${o.id}','completed')">إرجاع لخلصت</button>
+      `;
+    }
+
     return `
       <div class="order-card">
         ${imgHtml}
         <div class="order-body">
           <div class="order-top">
             <div class="order-title">${o.title}</div>
+            ${statusTag}
           </div>
           <div class="client">${o.client_name ? 'العميل: ' + o.client_name : ''}${o.notes ? ' • ' + o.notes : ''}</div>
           <div class="tags">
@@ -602,9 +644,7 @@
             ${Number(o.hours) > 0 ? `<span class="tag amber">⏱️ ${fmt(o.hours)} س</span>` : ''}
           </div>
           <div class="order-actions">
-            ${isDone
-              ? `<button class="btn btn-sm btn-amber" onclick="toggleOrderStatus('${o.id}','pending')">إرجاع للمطلوبة</button>`
-              : `<button class="btn btn-sm btn-green" onclick="toggleOrderStatus('${o.id}','completed')">تم الإنهاء ✓</button>`}
+            ${actionButtons}
             <button class="btn-ghost" onclick='openOrderModal(${JSON.stringify(o).replace(/'/g,"&#39;")})'>تعديل</button>
             <button class="btn btn-sm btn-red" onclick="deleteOrder('${o.id}')">حذف</button>
           </div>
@@ -613,30 +653,34 @@
   }
 
   function renderAll() {
-    const pending = orders.filter(o => o.status !== 'completed');
+    const pending = orders.filter(o => (o.status || 'pending') === 'pending');
     const completed = orders.filter(o => o.status === 'completed');
+    const delivered = orders.filter(o => o.status === 'delivered');
 
-    const totalSales = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
+    const deliveredSales = delivered.reduce((s, o) => s + (Number(o.price) || 0), 0);
+    const deliveredCost = delivered.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+    const deliveredProfit = deliveredSales - deliveredCost;
+
+    const expectedSales = [...pending, ...completed].reduce((s, o) => s + (Number(o.price) || 0), 0);
     const totalCost = orders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
-    const totalProfit = totalSales - totalCost;
     const totalHours = orders.reduce((s, o) => s + (Number(o.hours) || 0), 0);
-    const avgPerHour = totalHours > 0 ? totalProfit / totalHours : 0;
 
-    document.getElementById('sumProfit').textContent = fmt(totalProfit) + ' ج.م';
-    document.getElementById('sumSales').textContent = fmt(totalSales) + ' ج.م';
+    document.getElementById('sumDeliveredSales').textContent = fmt(deliveredSales) + ' ج.م';
+    document.getElementById('sumExpectedSales').textContent = fmt(expectedSales) + ' ج.م';
     document.getElementById('sumCost').textContent = fmt(totalCost) + ' ج.م';
-    document.getElementById('sumCounts').textContent = `${pending.length} / ${completed.length}`;
+    document.getElementById('sumCounts').textContent = `${pending.length} / ${completed.length} / ${delivered.length}`;
     document.getElementById('sumHours').textContent = fmt(totalHours) + ' س';
-    document.getElementById('avgPerHour').textContent = fmt(avgPerHour) + ' ج.م';
+    document.getElementById('sumDeliveredProfit').textContent = fmt(deliveredProfit) + ' ج.م';
 
     document.getElementById('pendingBadge').textContent = pending.length;
     document.getElementById('completedBadge').textContent = completed.length;
+    document.getElementById('deliveredBadge').textContent = delivered.length;
 
     document.getElementById('homeRecentOrders').innerHTML = pending.slice(0, 3).map(orderCardHTML).join('') || '<div class="empty">مفيش أوردرات مطلوبة حالياً</div>';
     document.getElementById('pendingList').innerHTML = pending.map(orderCardHTML).join('') || '<div class="empty">مفيش أوردرات مطلوبة حالياً</div>';
     document.getElementById('completedList').innerHTML = completed.map(orderCardHTML).join('') || '<div class="empty">لسه مفيش أوردرات خلصت</div>';
+    document.getElementById('deliveredList').innerHTML = delivered.map(orderCardHTML).join('') || '<div class="empty">لسه مفيش أوردرات اتسلمت</div>';
 
-    // Yarns
     document.getElementById('yarnsList').innerHTML = yarns.map(y => `
       <div class="list-item ${y.bought ? 'done' : ''}">
         <div class="row-inline" onclick="toggleYarn('${y.id}', ${y.bought})" style="cursor:pointer;flex:1">
@@ -650,16 +694,16 @@
       </div>
     `).join('') || '<div class="empty">قائمة الخيوط فاضية</div>';
 
-    // Finance
     const extraIncome = financeEntries.filter(f => f.type === 'income').reduce((s, f) => s + Number(f.amount || 0), 0);
     const extraExpense = financeEntries.filter(f => f.type === 'expense').reduce((s, f) => s + Number(f.amount || 0), 0);
-    const grandIncome = totalSales + extraIncome;
+    const grandIncome = deliveredSales + extraIncome;
     const grandExpense = totalCost + extraExpense;
     const grandNet = grandIncome - grandExpense;
 
     document.getElementById('finIncome').textContent = fmt(grandIncome) + ' ج.م';
     document.getElementById('finExpense').textContent = fmt(grandExpense) + ' ج.م';
     document.getElementById('finNet').textContent = fmt(grandNet) + ' ج.م';
+    document.getElementById('finExpected').textContent = fmt(expectedSales) + ' ج.م';
 
     document.getElementById('financeList').innerHTML = financeEntries.map(f => `
       <div class="list-item">
